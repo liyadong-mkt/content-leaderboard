@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>内容榜单 · AI Native</title>
+<style>
+/*══════════════════ RESET & TOKENS ══════════════════*/
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --yellow:#FFD100;--yellow-l:#FFF8D6;--yellow-m:#FFE566;--yellow-d:#D4A900;
+  --yellow-glow:rgba(255,209,0,.12);--yellow-glow2:rgba(255,209,0,.25);
+  --bg:#F7F8FA;--bg-card:#FFFFFF;--bg-hover:#FAFBFC;--bg-mask:rgba(15,22,35,.45);
+  --border:#E8ECF0;--border-light:#F0F2F5;
+  --text:#1A1F2E;--text2:#5C6478;--text3:#9BA3B4;--text4:#C2C8D4;
+  --green:#0DB876;--green-l:#E8FAF3;--green-tag:rgba(13,184,118,.1);
+  --red:#F5222D;--red-l:#FFF1F0;
+  --blue:#1677FF;--blue-l:#EEF5FF;--blue-tag:rgba(22,119,255,.08);
+  --purple:#7B61FF;--purple-l:#F3EEFF;--purple-tag:rgba(123,97,255,.08);
+  --orange:#FF6B1A;--orange-l:#FFF3EC;
+  --radius:12px;--rs:8px;--rr:16px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.04),0 1px 2px rgba(0,0,0,.06);
+  --shadow-md:0 4px 16px rgba(0,0,0,.06),0 2px 6px rgba(0,0,0,.04);
+  --shadow-lg:0 12px 40px rgba(0,0,0,.1),0 4px 12px rgba(0,0,0,.06);
+  --shadow-yellow:0 4px 20px rgba(255,209,0,.2);
+  --transition:all .25s cubic-bezier(.4,0,.2,1);
+}
+html{font-size:14px;scroll-behavior:smooth}
+body{font-family:-apple-system,"SF Pro Display","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);min-height:100vh;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+::-webkit-scrollbar-thumb:hover{background:var(--text3)}
+
+/*══════════════════ HEADER ══════════════════*/
+.page-header{background:var(--bg-card);border-bottom:1px solid var(--border-light);padding:14px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;backdrop-filter:blur(12px)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.logo-icon{width:32px;height:32px;background:var(--yellow);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 2px 8px rgba(255,209,0,.3)}
+.header-right{display:flex;align-items:center;gap:16px}
+.avatar{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--yellow),var(--yellow-d));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#fff;cursor:pointer}
+
+/*══════════════════ MAIN ══════════════════*/
+.main-container{max-width:1440px;margin:0 auto;padding:24px 32px 80px}
+
+/*══════════════════ AI SEARCH HERO ══════════════════*/
+.ai-hero{background:linear-gradient(135deg,#FFFEF5 0%,#FFF8D6 35%,#FFFFFF 100%);border:1px solid rgba(255,209,0,.18);border-radius:var(--rr);padding:36px 40px 28px;margin-bottom:20px;position:relative;overflow:hidden}
+.ai-hero::before{content:'';position:absolute;top:-80px;right:-80px;width:260px;height:260px;background:radial-gradient(circle,rgba(255,209,0,.1),transparent 70%);pointer-events:none}
+.ai-hero::after{content:'';position:absolute;bottom:-40px;left:30%;width:180px;height:180px;background:radial-gradient(circle,rgba(123,97,255,.04),transparent 70%);pointer-events:none}
+.hero-title{font-size:24px;font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:10px;position:relative}
+.ai-badge{display:inline-flex;align-items:center;gap:3px;background:linear-gradient(135deg,var(--yellow),var(--yellow-d));color:#fff;font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:.5px}
+.hero-sub{font-size:13px;color:var(--text2);margin-bottom:22px;line-height:1.6}
+.search-box{display:flex;align-items:center;gap:12px;background:var(--bg-card);border:2px solid var(--border);border-radius:var(--radius);padding:6px 8px 6px 18px;transition:var(--transition);position:relative}
+.search-box:focus-within{border-color:var(--yellow);box-shadow:var(--shadow-yellow)}
+.search-box .s-icon{color:var(--text3);flex-shrink:0;display:flex;align-items:center}
+.search-box input{flex:1;border:none;outline:none;font-size:15px;padding:10px 0;background:transparent;color:var(--text);font-family:inherit}
+.search-box input::placeholder{color:var(--text4)}
+.search-btn{flex-shrink:0;background:var(--yellow);border:none;border-radius:var(--rs);padding:10px 22px;font-size:14px;font-weight:600;color:var(--text);cursor:pointer;display:flex;align-items:center;gap:6px;transition:var(--transition)}
+.search-btn:hover{background:var(--yellow-m);box-shadow:var(--shadow-yellow)}
+.prompts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.prompt-chip{display:inline-flex;align-items:center;gap:5px;background:var(--bg-card);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--text2);cursor:pointer;transition:var(--transition);white-space:nowrap}
+.prompt-chip:hover{border-color:var(--yellow);background:var(--yellow-l);color:var(--text)}
+.plevel{font-size:10px;font-weight:600;padding:1px 6px;border-radius:4px;margin-left:2px}
+.pl-basic{background:var(--blue-tag);color:var(--blue)}
+.pl-combo{background:var(--green-tag);color:var(--green)}
+.pl-similar{background:var(--purple-tag);color:var(--purple)}
+.pl-diag{background:var(--orange-l);color:var(--orange)}
+.pl-strat{background:var(--red-l);color:var(--red)}
+
+/*══════════════════ AI THINKING PANEL ══════════════════*/
+.think-panel{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:20px;overflow:hidden;display:none;animation:slideD .3s ease}
+@keyframes slideD{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.think-hd{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border-light);cursor:pointer;user-select:none}
+.think-left{display:flex;align-items:center;gap:10px}
+.think-status{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.dot{width:8px;height:8px;border-radius:50%}
+.dot-run{background:var(--yellow);animation:pulse 1.2s infinite}
+.dot-ok{background:var(--green)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.think-meta{font-size:12px;color:var(--text3)}
+.collapse-btn{background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;transition:var(--transition);display:flex;align-items:center}
+.collapse-btn:hover{color:var(--text)}
+.think-body{padding:0 20px;max-height:0;overflow:hidden;transition:max-height .4s ease,padding .3s ease}
+.think-body.open{max-height:900px;padding:16px 20px 20px}
+.t-steps{display:flex;flex-direction:column;gap:14px}
+.t-step{display:flex;gap:12px;align-items:flex-start;opacity:0;transform:translateY(6px);transition:all .35s ease}
+.t-step.show{opacity:1;transform:translateY(0)}
+.step-dot{flex-shrink:0;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;margin-top:1px}
+.sd-ok{background:var(--green-l);color:var(--green)}
+.sd-run{background:var(--yellow-l);color:var(--yellow-d);animation:pulse 1.2s infinite}
+.sd-wait{background:var(--bg);color:var(--text4)}
+.step-body{flex:1;min-width:0}
+.step-title{font-size:13px;font-weight:600;margin-bottom:3px}
+.step-desc{font-size:12px;color:var(--text2);line-height:1.7}
+.step-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.stag{font-size:11px;padding:2px 8px;border-radius:4px;background:var(--yellow-l);color:var(--yellow-d);font-weight:500}
+.stag-ai{background:var(--purple-tag);color:var(--purple)}
+.insight-bar{display:none;align-items:center;gap:8px;padding:12px 20px;background:linear-gradient(90deg,var(--yellow-glow),transparent);border-top:1px solid var(--border-light);font-size:12px;color:var(--text2)}
+.insight-bar.show{display:flex}
+.insight-hl{color:var(--yellow-d);font-weight:700}
+
+/*══════════════════ FILTERS ══════════════════*/
+.filters{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:14px 20px 10px;margin-bottom:16px}
+.f-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.f-row:last-child{margin-bottom:0}
+.f-label{flex-shrink:0;width:auto;font-size:12px;color:var(--text3);font-weight:500;white-space:nowrap}
+.f-opts{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.f-tag{padding:4px 12px;border-radius:5px;font-size:12px;border:1px solid var(--border);background:var(--bg-card);color:var(--text2);cursor:pointer;transition:var(--transition);white-space:nowrap;user-select:none}
+.f-tag:hover{border-color:var(--yellow);color:var(--text)}
+.f-tag.on{background:var(--yellow-l);border-color:var(--yellow);color:var(--text);font-weight:600}
+.f-input{padding:4px 10px;border-radius:5px;font-size:12px;border:1px solid var(--border);background:var(--bg-card);color:var(--text);outline:none;width:140px;transition:var(--transition)}
+.f-input:focus{border-color:var(--yellow);box-shadow:0 0 0 3px var(--yellow-glow)}
+.f-input::placeholder{color:var(--text4)}
+/* combined row: multiple filter groups in one line */
+.f-row-multi{display:flex;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap}
+.f-row-multi .f-group{display:flex;align-items:center;gap:6px}
+.f-row-multi .f-divider{width:1px;height:16px;background:var(--border);flex-shrink:0;margin:0 4px}
+.f-row-inline{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.f-row-inline .f-label{flex-shrink:0;width:auto;font-size:12px;color:var(--text3);font-weight:500;white-space:nowrap}
+.f-row-inline .f-pair{display:flex;gap:12px;flex:1}
+.f-row-inline .f-pair-item{display:flex;align-items:center;gap:6px}
+.f-row-inline .f-pair-item .f-sub-label{font-size:11px;color:var(--text3);white-space:nowrap}
+.f-expand{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;padding:6px;margin-top:2px;background:none;border:none;border-top:1px solid var(--border-light);font-size:12px;color:var(--text3);cursor:pointer;transition:var(--transition);border-radius:0 0 var(--radius) var(--radius)}
+.f-expand:hover{color:var(--text);background:var(--bg)}
+.f-expand .arr{transition:transform .25s ease;display:inline-block;font-size:10px}
+.f-expand.open .arr{transform:rotate(180deg)}
+.f-adv{display:none;margin-top:12px;padding-top:12px;border-top:1px solid var(--border-light)}
+.f-adv.show{display:block}
+.adv-group{margin-bottom:14px}
+.adv-group:last-child{margin-bottom:0}
+.adv-group-title{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:10px;padding-left:2px}
+.adv-group-title .agt-icon{width:4px;height:14px;border-radius:2px;flex-shrink:0}
+.agt-flow{background:var(--blue)}
+.agt-eff{background:var(--green)}
+.agt-cost{background:var(--orange)}
+.adv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px}
+@media(max-width:720px){.adv-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.adv-grid{grid-template-columns:1fr}}
+.adv-cell{display:flex;align-items:center;gap:4px;background:var(--bg);border-radius:var(--rs);padding:5px 8px;border:1px solid transparent;transition:var(--transition)}
+.adv-cell:focus-within{border-color:var(--yellow);background:var(--yellow-glow)}
+.adv-cell-label{font-size:11px;color:var(--text2);white-space:nowrap;min-width:48px;font-weight:500}
+.adv-cell-inputs{display:flex;align-items:center;gap:3px;flex:1;min-width:0}
+.adv-in{width:100%;min-width:0;padding:3px 4px;border-radius:4px;font-size:11px;border:1px solid var(--border);outline:none;text-align:center;background:var(--bg-card);transition:var(--transition)}
+.adv-in:focus{border-color:var(--yellow)}
+.adv-sep{color:var(--text4);font-size:11px;flex-shrink:0}
+.adv-unit{font-size:10px;color:var(--text3);flex-shrink:0;margin-left:1px}
+
+/*══════════════════ SORT BAR ══════════════════*/
+.sort-bar{display:flex;align-items:center;margin-bottom:16px;gap:8px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:10px 16px;flex-wrap:wrap}
+.sort-left{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.sort-label{font-size:12px;color:var(--text2);font-weight:600;margin-right:2px;white-space:nowrap;flex-shrink:0}
+.s-chip{padding:4px 10px;border-radius:5px;font-size:12px;border:1px solid transparent;background:var(--bg);color:var(--text2);cursor:pointer;transition:var(--transition);white-space:nowrap;display:flex;align-items:center;gap:3px;flex-shrink:0}
+.s-chip:hover{background:var(--yellow-l);color:var(--text)}
+.s-chip.on{background:var(--yellow-l);border-color:var(--yellow);color:var(--text);font-weight:600}
+.s-arr{font-size:10px}
+.sort-divider{width:1px;height:20px;background:var(--border);flex-shrink:0;margin:0 4px}
+.sort-right{display:flex;align-items:center;gap:5px;flex-shrink:0}
+.t-chip{padding:4px 10px;border-radius:5px;font-size:12px;border:1px solid transparent;background:var(--bg);color:var(--text2);cursor:pointer;transition:var(--transition);white-space:nowrap}
+.t-chip:hover{background:var(--yellow-l);color:var(--text)}
+.t-chip.on{background:var(--yellow-l);border-color:var(--yellow);color:var(--text);font-weight:600}
+.t-custom{display:flex;align-items:center;gap:4px}
+.t-custom input[type="date"]{padding:3px 6px;border-radius:5px;font-size:11px;border:1px solid var(--border);outline:none;color:var(--text2);transition:var(--transition);width:110px}
+.t-custom input[type="date"]:focus{border-color:var(--yellow)}
+.result-info{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.result-count{font-size:13px;color:var(--text2)}
+.result-count strong{color:var(--text);font-weight:700}
+.view-toggle{display:flex;gap:4px}
+.v-btn{width:32px;height:32px;border-radius:6px;border:1px solid var(--border);background:var(--bg-card);cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text3);transition:var(--transition)}
+.v-btn.on{border-color:var(--yellow);color:var(--yellow-d);background:var(--yellow-l)}
+.v-btn:hover{border-color:var(--yellow)}
+
+/*══════════════════ CARDS GRID ══════════════════*/
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+@media(max-width:1200px){.cards{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:540px){.cards{grid-template-columns:1fr}}
+.card{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:var(--transition);position:relative}
+.card:hover{border-color:var(--yellow);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.card-cover{position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;background:#f0f0f0}
+.card-cover img.cover-img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;transition:transform .4s ease;z-index:1}
+.card:hover .card-cover img.cover-img{transform:scale(1.04)}
+/* video play button */
+.play-btn{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:44px;height:44px;background:rgba(0,0,0,.45);border-radius:50%;display:flex;align-items:center;justify-content:center;z-index:4;pointer-events:none;backdrop-filter:blur(4px)}
+.play-btn::after{content:'';width:0;height:0;border-style:solid;border-width:8px 0 8px 14px;border-color:transparent transparent transparent #fff;margin-left:3px}
+/* xhs multi-image dot */
+.img-dots{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);display:flex;gap:4px;z-index:4}
+.img-dots span{width:5px;height:5px;border-radius:50%;background:rgba(255,255,255,.5)}
+.img-dots span:first-child{background:#fff}
+.c-plat{position:absolute;top:10px;left:10px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);display:flex;align-items:center;gap:4px;z-index:5}
+.p-xhs{background:rgba(255,45,85,.88);color:#fff}
+.p-dy{background:rgba(0,0,0,.72);color:#fff}
+.p-ks{background:rgba(255,102,0,.88);color:#fff}
+.p-bl{background:rgba(0,174,236,.88);color:#fff}
+.p-sph{background:rgba(7,193,96,.88);color:#fff}
+.c-type{position:absolute;top:10px;right:10px;padding:3px 8px;border-radius:4px;font-size:10px;font-weight:600;background:rgba(0,0,0,.5);color:#fff;backdrop-filter:blur(4px);z-index:5}
+.c-score{position:absolute;bottom:10px;right:10px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;background:linear-gradient(135deg,rgba(255,209,0,.95),rgba(212,169,0,.95));color:#fff;backdrop-filter:blur(4px);z-index:5;display:none;align-items:center;gap:3px}
+.card.ai-on .c-score{display:flex}
+/* gradient overlay at bottom of cover */
+.cover-gradient{position:absolute;bottom:0;left:0;right:0;height:40%;background:linear-gradient(transparent,rgba(0,0,0,.35));z-index:2;pointer-events:none}
+/* cover fallback */
+.cover-fallback{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:48px;z-index:1}
+
+.card-body{padding:14px 16px}
+.card-title{font-size:14px;font-weight:600;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:10px;min-height:42px}
+.card-author{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.ca-avatar{width:22px;height:22px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--text3);overflow:hidden;flex-shrink:0}
+.ca-avatar img{width:100%;height:100%;object-fit:cover}
+.ca-name{font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ca-date{font-size:11px;color:var(--text3);margin-left:auto;white-space:nowrap}
+.card-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.cm{text-align:center}
+.cm-v{font-size:15px;font-weight:700;color:var(--text)}
+.cm-l{font-size:10px;color:var(--text3);margin-top:2px}
+
+/*══════════════════ MODAL ══════════════════*/
+.modal-bg{position:fixed;top:0;left:0;right:0;bottom:0;background:var(--bg-mask);z-index:1000;display:none;align-items:center;justify-content:center;animation:fadeIn .2s ease}
+.modal-bg.show{display:flex}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes modalUp{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-x{width:32px;height:32px;border-radius:8px;border:none;background:var(--bg);cursor:pointer;font-size:18px;color:var(--text2);display:flex;align-items:center;justify-content:center;transition:var(--transition);flex-shrink:0}
+.modal-x:hover{background:var(--red-l);color:var(--red)}
+
+/*══════════════════ PAGINATION ══════════════════*/
+.pagination{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:24px;padding:16px 0;flex-wrap:wrap}
+.pg-info{font-size:12px;color:var(--text3)}
+.pg-btns{display:flex;align-items:center;gap:4px}
+.pg-btn{min-width:32px;height:32px;border-radius:6px;border:1px solid var(--border);background:var(--bg-card);cursor:pointer;font-size:13px;color:var(--text2);display:flex;align-items:center;justify-content:center;transition:var(--transition);padding:0 8px}
+.pg-btn:hover{border-color:var(--yellow);color:var(--text)}
+.pg-btn.on{background:var(--yellow);border-color:var(--yellow);color:var(--text);font-weight:700}
+.pg-btn:disabled{opacity:.4;cursor:not-allowed;border-color:var(--border)}
+.pg-btn:disabled:hover{border-color:var(--border);color:var(--text2)}
+.pg-dots{font-size:12px;color:var(--text4);padding:0 2px}
+.pg-size{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3)}
+.pg-size select{padding:4px 8px;border-radius:6px;border:1px solid var(--border);font-size:12px;color:var(--text);outline:none;cursor:pointer;background:var(--bg-card)}
+.pg-size select:focus{border-color:var(--yellow)}
+
+/*══════════════════ DETAIL MODAL ══════════════════*/
+.detail-modal{background:var(--bg-card);border-radius:var(--rr);width:92%;max-width:860px;max-height:90vh;overflow:hidden;box-shadow:var(--shadow-lg);animation:modalUp .3s ease;display:flex;flex-direction:column}
+.dm-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;border-bottom:1px solid var(--border-light)}
+.dm-hd h3{font-size:15px;font-weight:700}
+.dm-hd-right{display:flex;align-items:center;gap:10px}
+.dm-view-btn{padding:6px 16px;border-radius:6px;font-size:12px;font-weight:600;border:1px solid var(--blue);color:var(--blue);background:var(--bg-card);cursor:pointer;transition:var(--transition)}
+.dm-view-btn:hover{background:var(--blue);color:#fff}
+.dm-bd{overflow-y:auto;padding:0 24px 24px;flex:1}
+.dm-section{padding:20px 0;border-bottom:1px solid var(--border-light)}
+.dm-section:last-child{border-bottom:none}
+.dm-sec-title{font-size:14px;font-weight:700;margin-bottom:16px}
+.dm-author-row{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.dm-avatar{width:48px;height:48px;border-radius:50%;overflow:hidden;flex-shrink:0}
+.dm-avatar img{width:100%;height:100%;object-fit:cover}
+.dm-author-info{flex:1}
+.dm-author-name{font-size:14px;font-weight:600}
+.dm-author-id{font-size:11px;color:var(--text3);margin-top:2px}
+.dm-meta-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px 16px}
+.dm-meta-item{display:flex;flex-direction:column;gap:2px}
+.dm-meta-label{font-size:11px;color:var(--text3)}
+.dm-meta-val{font-size:13px;font-weight:500;color:var(--text)}
+.dm-author-btns{display:flex;gap:8px;margin-top:14px}
+.dm-btn-outline{padding:6px 18px;border-radius:6px;font-size:12px;border:1px solid var(--border);color:var(--text2);background:var(--bg-card);cursor:pointer;transition:var(--transition)}
+.dm-btn-outline:hover{border-color:var(--yellow);color:var(--text)}
+.dm-btn-primary{padding:6px 18px;border-radius:6px;font-size:12px;border:1px solid var(--blue);color:#fff;background:var(--blue);cursor:pointer;transition:var(--transition)}
+.dm-btn-primary:hover{opacity:.85}
+.dm-proj-row{display:flex;gap:24px;font-size:13px}
+.dm-proj-item{display:flex;gap:6px}
+.dm-proj-label{color:var(--text3)}
+.dm-proj-val{color:var(--text);font-weight:500}
+.dm-data-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px}
+.dm-data-hd .dm-sec-title{margin-bottom:0}
+.dm-data-kouji{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text3)}
+.dm-data-kouji select{padding:3px 8px;border-radius:5px;border:1px solid var(--border);font-size:12px;outline:none;color:var(--text2)}
+.dm-data-group{margin-bottom:18px}
+.dm-data-group:last-child{margin-bottom:0}
+.dm-data-group-title{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:12px}
+.dm-data-group-title .dg-bar{width:4px;height:14px;border-radius:2px}
+.dg-front{background:var(--blue)}
+.dg-back{background:var(--green)}
+.dm-data-cells{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.dm-data-cell{padding:10px 0}
+.dm-data-cell-label{font-size:11px;color:var(--text3);margin-bottom:4px}
+.dm-data-cell-val{font-size:16px;font-weight:700;color:var(--text)}
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header class="page-header">
+  <div class="logo">
+    <div class="logo-icon">📊</div>
+    <span>内容榜单</span>
+    <span style="font-size:11px;color:var(--text3);font-weight:400;margin-left:4px">Content Leaderboard</span>
+  </div>
+  <div class="header-right">
+    <span style="font-size:12px;color:var(--text3)">内容营销平台</span>
+    <div class="avatar">李</div>
+  </div>
+</header>
+
+<div class="main-container">
+
+<!-- ═══ AI SEARCH HERO ═══ -->
+<section class="ai-hero">
+  <div class="hero-title">找内容，问我就行 <span class="ai-badge">✦ AI</span></div>
+  <div class="hero-sub">支持自然语言搜索 · 理解业务意图 · 智能匹配内容标签 · 诊断分析 · 策略推荐</div>
+  <div class="search-box">
+    <div class="s-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></div>
+    <input id="searchInput" type="text" placeholder="试试：上周乐生活表现最好的种草内容是哪些？"/>
+    <button class="search-btn" onclick="doSearch()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg> AI 搜索</button>
+  </div>
+  <div class="prompts">
+    <div class="prompt-chip" onclick="fill('找高互动率的外卖视频')">🔍 找高互动率的外卖视频 <span class="plevel pl-basic">基础筛选</span></div>
+    <div class="prompt-chip" onclick="fill('上周乐生活表现最好的种草内容是哪些')">📈 上周乐生活表现最好的种草内容 <span class="plevel pl-combo">组合查询</span></div>
+    <div class="prompt-chip" onclick="fill('找和小食记Ellie风格类似的内容')">🎨 找和小食记Ellie风格类似的内容 <span class="plevel pl-similar">相似匹配</span></div>
+    <div class="prompt-chip" onclick="fill('最近CTR下滑严重的内容有哪些，帮我找原因')">🔬 CTR下滑严重的内容，帮我找原因 <span class="plevel pl-diag">诊断分析</span></div>
+    <div class="prompt-chip" onclick="fill('下周要做618大促，找历史上类似大促效果最好的内容')">🎯 618大促，找历史上效果最好的内容 <span class="plevel pl-strat">策略推荐</span></div>
+  </div>
+</section>
+
+<!-- ═══ AI THINKING PANEL ═══ -->
+<section class="think-panel" id="thinkPanel">
+  <div class="think-hd" onclick="toggleThink()">
+    <div class="think-left">
+      <div class="think-status"><span class="dot dot-run" id="thDot"></span><span id="thText">AI 正在理解你的意图...</span></div>
+      <div class="think-meta" id="thMeta"></div>
+    </div>
+    <button class="collapse-btn" id="colBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></button>
+  </div>
+  <div class="think-body open" id="thBody">
+    <div class="t-steps" id="thSteps"></div>
+  </div>
+  <div class="insight-bar" id="insightBar"><span style="font-size:14px">✦</span><span id="insightText"></span></div>
+</section>
+
+<!-- ═══ FILTERS ═══ -->
+<section class="filters" id="filterSec">
+  <div class="f-row-multi">
+    <div class="f-group"><div class="f-label">媒体平台</div><div class="f-opts" data-group="platform"><div class="f-tag on" onclick="ftag(this)">全部</div><div class="f-tag" onclick="ftag(this)">小红书</div><div class="f-tag" onclick="ftag(this)">抖音</div><div class="f-tag" onclick="ftag(this)">快手</div><div class="f-tag" onclick="ftag(this)">B站</div><div class="f-tag" onclick="ftag(this)">视频号</div></div></div>
+    <div class="f-divider"></div>
+    <div class="f-group"><div class="f-label">内容类型</div><div class="f-opts" data-group="type"><div class="f-tag on" onclick="ftag(this)">全部</div><div class="f-tag" onclick="ftag(this)">视频</div><div class="f-tag" onclick="ftag(this)">图片</div></div></div>
+  </div>
+  <div class="f-row-multi">
+    <div class="f-group"><div class="f-label">目标类型</div><div class="f-opts" data-group="target"><div class="f-tag on" onclick="ftag(this)">全部</div><div class="f-tag" onclick="ftag(this)">搜索QV</div><div class="f-tag" onclick="ftag(this)">订单</div><div class="f-tag" onclick="ftag(this)">新客</div></div></div>
+    <div class="f-divider"></div>
+    <div class="f-group"><div class="f-label">业务线</div><div class="f-opts" data-group="biz"><div class="f-tag on" onclick="ftag(this)">全部</div><div class="f-tag" onclick="ftag(this)">外卖</div><div class="f-tag" onclick="ftag(this)">到餐</div><div class="f-tag" onclick="ftag(this)">酒店</div></div></div>
+    <div class="f-divider"></div>
+    <div class="f-group"><div class="f-label">投放项目</div><input class="f-input" type="text" placeholder="项目名称"/></div>
+    <div class="f-group"><div class="f-label">子项目</div><input class="f-input" type="text" placeholder="子项目名称"/></div>
+  </div>
+  <button class="f-expand" id="expandBtn" onclick="toggleAdv()"><span>展开更多指标筛选</span><span class="arr">▼</span></button>
+  <div class="f-adv" id="advFilter">
+    <div class="f-row" style="margin-bottom:14px"><div class="f-label">花费</div><div class="f-opts"><div class="adv-cell" style="max-width:260px;background:transparent;padding:0"><div class="adv-cell-inputs"><input class="adv-in" type="number" placeholder="最低"><span class="adv-sep">—</span><input class="adv-in" type="number" placeholder="最高"><span class="adv-unit">元</span></div></div></div></div>
+    <div class="adv-group">
+      <div class="adv-group-title"><span class="agt-icon agt-flow"></span>流量指标</div>
+      <div class="adv-grid">
+        <div class="adv-cell"><span class="adv-cell-label">总曝光量</span><div class="adv-cell-inputs"><input class="adv-in" type="number" placeholder="最低"><span class="adv-sep">-</span><input class="adv-in" type="number" placeholder="最高"></div></div>
+        <div class="adv-cell"><span class="adv-cell-label">总阅读</span><div class="adv-cell-inputs"><input class="adv-in" type="number" placeholder="最低"><span class="adv-sep">-</span><input class="adv-in" type="number" placeholder="最高"></div></div>
+        <div class="adv-cell"><span class="adv-cell-label">总互动量</span><div class="adv-cell-inputs"><input class="adv-in" type="number" placeholder="最低"><span class="adv-sep">-</span><input class="adv-in" type="number" placeholder="最高"></div></div>
+        <div class="adv-cell"><span class="adv-cell-label">自然曝光</span><div class="adv-cell-inputs"><input class="adv-in" type="number" placeholder="最低"><span class="adv-sep">-</span><input class="adv-in" type="number" placeholder="最高"></div></div>
+        <div class="adv-cell"><span class="adv-cell-label">自然阅读</span><div class="adv-cell-inputs"><input class="adv-in" type="number" placeholder="最低"><span class="adv-sep">-</span><input class="adv-in" type="number" placeholder="最高"></div></div>
+      </div>
+    </div>
+    <div class="adv-group">
+      <div class="adv-group-title"><span class="agt-icon agt-eff"></span>效率指标</div>
+      <div class="adv-grid">
+        <div class="adv-cell"><span class="adv-cell-label">CTR</span><div class="adv-cell-inputs"><input class="adv-in" type="number" placeholder="最低" step="0.01"><span class="adv-sep">-</span><input class="adv-in" type="number" placeholder="最高" step="0.01"><span class="adv-unit">%</span></div></div>
+        <div class="adv-cell"><span class="adv-cell-label">总CPM</span><div class="adv-cell-inputs"><input class="adv-in" type="number" placeholder="最低"><span class="adv-sep">-</span><input class="adv-in" type="number" placeholder="最高"><span class="adv-unit">元</span></div></div>
+        <div class="adv-cell"><span class="adv-cell-label">总CPE</span><div class="adv-cell-inputs"><input class="adv-in" type="number" placeholder="最低"><span class="adv-sep">-</span><input class="adv-in" type="number" placeholder="最高"><span class="adv-unit">元</span></div></div>
+        <div class="adv-cell"><span class="adv-cell-label">自然CPM</span><div class="adv-cell-inputs"><input class="adv-in" type="number" placeholder="最低"><span class="adv-sep">-</span><input class="adv-in" type="number" placeholder="最高"><span class="adv-unit">元</span></div></div>
+        <div class="adv-cell"><span class="adv-cell-label">自然CPE</span><div class="adv-cell-inputs"><input class="adv-in" type="number" placeholder="最低"><span class="adv-sep">-</span><input class="adv-in" type="number" placeholder="最高"><span class="adv-unit">元</span></div></div>
+      </div>
+    </div>
+    <div class="adv-group">
+      <div class="adv-group-title"><span class="agt-icon agt-cost"></span>成本指标</div>
+      <div class="adv-grid">
+        <div class="adv-cell"><span class="adv-cell-label">搜索QV</span><div class="adv-cell-inputs"><input class="adv-in" type="number" placeholder="最低"><span class="adv-sep">-</span><input class="adv-in" type="number" placeholder="最高"><span class="adv-unit">元</span></div></div>
+        <div class="adv-cell"><span class="adv-cell-label">订单成本</span><div class="adv-cell-inputs"><input class="adv-in" type="number" placeholder="最低"><span class="adv-sep">-</span><input class="adv-in" type="number" placeholder="最高"><span class="adv-unit">元</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ SORT BAR ═══ -->
+<div class="sort-bar">
+  <div class="sort-left">
+    <span class="sort-label">排序</span>
+    <div class="s-chip on" onclick="sChip(this)">综合 <span class="s-arr">↓</span></div>
+    <div class="s-chip" onclick="sChip(this)">总曝光量 <span class="s-arr">↓</span></div>
+    <div class="s-chip" onclick="sChip(this)">总阅读(有效播放量) <span class="s-arr">↓</span></div>
+    <div class="s-chip" onclick="sChip(this)">总互动量 <span class="s-arr">↓</span></div>
+    <div class="s-chip" onclick="sChip(this)">自然曝光量 <span class="s-arr">↓</span></div>
+    <div class="s-chip" onclick="sChip(this)">自然阅读(有效播放量) <span class="s-arr">↓</span></div>
+    <div class="s-chip" onclick="sChip(this)">CTR <span class="s-arr">↓</span></div>
+    <div class="s-chip" onclick="sChip(this)">总CPM <span class="s-arr">↑</span></div>
+    <div class="s-chip" onclick="sChip(this)">总CPE <span class="s-arr">↑</span></div>
+    <div class="s-chip" onclick="sChip(this)">自然CPM <span class="s-arr">↑</span></div>
+    <div class="s-chip" onclick="sChip(this)">自然CPE <span class="s-arr">↑</span></div>
+    <div class="s-chip" onclick="sChip(this)">搜索QV成本 <span class="s-arr">↑</span></div>
+    <div class="s-chip" onclick="sChip(this)">订单成本 <span class="s-arr">↑</span></div>
+  </div>
+  <div class="sort-divider"></div>
+  <div class="sort-right">
+    <span class="sort-label" style="margin-right:0">时间</span>
+    <div class="t-chip" onclick="tChip(this)">昨日</div>
+    <div class="t-chip" onclick="tChip(this)">近3日</div>
+    <div class="t-chip on" onclick="tChip(this)">近7日</div>
+    <div class="t-chip" onclick="tChip(this)">近30日</div>
+    <div class="t-custom"><input type="date" id="ds"/><span style="color:var(--text4);font-size:11px">至</span><input type="date" id="de"/></div>
+  </div>
+</div>
+
+<!-- ═══ RESULT INFO ═══ -->
+<div class="result-info">
+  <div class="result-count">共 <strong id="total">128</strong> 条内容</div>
+  <div class="view-toggle">
+    <button class="v-btn on" title="卡片视图"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></button>
+    <button class="v-btn" title="列表视图"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg></button>
+  </div>
+</div>
+
+<!-- ═══ CARDS ═══ -->
+<div class="cards" id="grid"></div>
+
+<!-- ═══ PAGINATION ═══ -->
+<div class="pagination" id="pagination"></div>
+
+</div>
+
+<!-- ═══ MODAL ═══ -->
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+  <div class="detail-modal" onclick="event.stopPropagation()">
+    <div class="dm-hd">
+      <h3>笔记详情</h3>
+      <div class="dm-hd-right">
+        <span id="dmDate" style="font-size:12px;color:var(--text3)"></span>
+        <button class="dm-view-btn">查看笔记</button>
+        <button class="modal-x" onclick="closeModal()">✕</button>
+      </div>
+    </div>
+    <div class="dm-bd" id="dmBody"></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════ DATA ═══════════ */
+const PLATS=['小红书','抖音','快手','B站','视频号'];
+const PCLS={'小红书':'p-xhs','抖音':'p-dy','快手':'p-ks','B站':'p-bl','视频号':'p-sph'};
+const BIZ=['外卖','到餐','酒店'];
+const TGTS=['搜索QV','订单','新客'];
+const PROJS=['春季焕新','618大促预热','品牌种草','日常投放','五一专题','新客拉新','品类渗透'];
+const SUBPS=['第一波','第二波','长尾期','测试期','放量期'];
+const AI_TAGS=['高转化率','种草型内容','情绪价值高','视觉冲击力强','信息密度高','口播清晰','BGM适配度高','封面点击率优','评论区活跃','收藏率突出','适合二次传播','KOC风格','真实感强','场景化叙事','痛点切入精准','节奏紧凑','前3秒吸引力强','CTA明确','品牌露出自然','用户共鸣度高','季节性内容','大促适配','新客友好','复购引导','搜索关键词覆盖广'];
+
+const R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const RF=(a,b)=>+(Math.random()*(b-a)+a).toFixed(2);
+const RI=a=>a[R(0,a.length-1)];
+const RN=(a,n)=>{const s=[...a],r=[];for(let i=0;i<n&&s.length;i++){const x=R(0,s.length-1);r.push(s.splice(x,1)[0])}return r};
+const FN=n=>n>=10000?(n/10000).toFixed(1)+'w':n>=1000?(n/1000).toFixed(1)+'k':n+'';
+
+/* ═══════════ REAL CONTENT DATA ═══════════ */
+/* 60 items: mix of 抖音短视频 and 小红书图文笔记 with real Unsplash/Picsum photos */
+const CONTENT_DB = [
+  // ── 抖音短视频 (video) ──
+  {platform:'抖音',contentType:'视频',title:'深夜放毒！这碗螺蛳粉我能嗦一辈子🔥',author:'美食侦探小王',authorAvatar:'https://i.pravatar.cc/100?img=1',cover:'https://images.unsplash.com/photo-1555126634-323283e090fa?w=400&h=533&fit=crop',bizLine:'外卖'},
+  {platform:'抖音',contentType:'视频',title:'打工人的外卖开箱｜今天吃什么不纠结了',author:'吃货日记',authorAvatar:'https://i.pravatar.cc/100?img=2',cover:'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&h=533&fit=crop',bizLine:'外卖'},
+  {platform:'抖音',contentType:'视频',title:'3步搞定减脂餐！外卖也能吃得健康',author:'减脂厨房Lily',authorAvatar:'https://i.pravatar.cc/100?img=3',cover:'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&h=533&fit=crop',bizLine:'外卖'},
+  {platform:'抖音',contentType:'视频',title:'排队2小时的网红餐厅到底值不值？实测！',author:'探店小分队',authorAvatar:'https://i.pravatar.cc/100?img=4',cover:'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400&h=533&fit=crop',bizLine:'到餐'},
+  {platform:'抖音',contentType:'视频',title:'北京胡同里的宝藏小馆，人均50吃到撑',author:'北京吃喝指南',authorAvatar:'https://i.pravatar.cc/100?img=5',cover:'https://images.unsplash.com/photo-1552566626-52f8b828add9?w=400&h=533&fit=crop',bizLine:'到餐'},
+  {platform:'抖音',contentType:'视频',title:'出差住这家酒店绝了！270°落地窗看夜景',author:'旅行的蜗牛',authorAvatar:'https://i.pravatar.cc/100?img=6',cover:'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=400&h=533&fit=crop',bizLine:'酒店'},
+  {platform:'抖音',contentType:'视频',title:'一个人的晚餐vlog｜外卖开箱+追剧日常',author:'深夜食堂',authorAvatar:'https://i.pravatar.cc/100?img=7',cover:'https://images.unsplash.com/photo-1476224203421-9ac39bcb3327?w=400&h=533&fit=crop',bizLine:'外卖'},
+  {platform:'抖音',contentType:'视频',title:'全国连锁酒店性价比排行！出差党必看',author:'酒店控Linda',authorAvatar:'https://i.pravatar.cc/100?img=8',cover:'https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=400&h=533&fit=crop',bizLine:'酒店'},
+  {platform:'抖音',contentType:'视频',title:'这条街的美食我全吃了一遍！最推荐这3家',author:'外卖达人',authorAvatar:'https://i.pravatar.cc/100?img=9',cover:'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&h=533&fit=crop',bizLine:'到餐'},
+  {platform:'抖音',contentType:'视频',title:'五一出游住宿攻略｜这几家酒店提前订！',author:'周末去哪儿',authorAvatar:'https://i.pravatar.cc/100?img=10',cover:'https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?w=400&h=533&fit=crop',bizLine:'酒店'},
+  // ── 小红书图文笔记 (image) ──
+  {platform:'小红书',contentType:'图片',title:'周末brunch合集｜北京最值得去的6家早午餐☕',author:'小食记Ellie',authorAvatar:'https://i.pravatar.cc/100?img=11',cover:'https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?w=400&h=533&fit=crop',bizLine:'到餐'},
+  {platform:'小红书',contentType:'图片',title:'打工人午餐拯救计划！这5家外卖我能吃一个月',author:'乐生活官方',authorAvatar:'https://i.pravatar.cc/100?img=12',cover:'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=533&fit=crop',bizLine:'外卖'},
+  {platform:'小红书',contentType:'图片',title:'情侣约会餐厅推荐｜氛围感拉满的5家店🕯️',author:'探店小分队',authorAvatar:'https://i.pravatar.cc/100?img=13',cover:'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=400&h=533&fit=crop',bizLine:'到餐'},
+  {platform:'小红书',contentType:'图片',title:'亲测！这家酒店的下午茶也太绝了吧',author:'酒店控Linda',authorAvatar:'https://i.pravatar.cc/100?img=14',cover:'https://images.unsplash.com/photo-1563911302283-d2bc129e7570?w=400&h=533&fit=crop',bizLine:'酒店'},
+  {platform:'小红书',contentType:'图片',title:'减脂期外卖怎么点？营养师教你3个技巧🥗',author:'减脂厨房Lily',authorAvatar:'https://i.pravatar.cc/100?img=15',cover:'https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=400&h=533&fit=crop',bizLine:'外卖'},
+  {platform:'小红书',contentType:'图片',title:'探店｜藏在写字楼里的宝藏食堂，打工人狂喜',author:'美食侦探小王',authorAvatar:'https://i.pravatar.cc/100?img=16',cover:'https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&h=533&fit=crop',bizLine:'到餐'},
+  {platform:'小红书',contentType:'图片',title:'小众露营地+美食一日游攻略｜周末去哪儿🏕️',author:'周末去哪儿',authorAvatar:'https://i.pravatar.cc/100?img=17',cover:'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=400&h=533&fit=crop',bizLine:'到餐'},
+  {platform:'小红书',contentType:'图片',title:'花了800块住了个啥？酒店真实测评分享',author:'旅行的蜗牛',authorAvatar:'https://i.pravatar.cc/100?img=18',cover:'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=400&h=533&fit=crop',bizLine:'酒店'},
+  {platform:'小红书',contentType:'图片',title:'今天的外卖也太好吃了吧！！安利给所有人',author:'吃货日记',authorAvatar:'https://i.pravatar.cc/100?img=19',cover:'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400&h=533&fit=crop',bizLine:'外卖'},
+  {platform:'小红书',contentType:'图片',title:'素人探店也能火？我的第一条万赞笔记复盘✨',author:'乐生活官方',authorAvatar:'https://i.pravatar.cc/100?img=20',cover:'https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=400&h=533&fit=crop',bizLine:'到餐'},
+  // ── 更多抖音视频 ──
+  {platform:'抖音',contentType:'视频',title:'凌晨3点的烧烤摊，这才是人间烟火气🔥',author:'深夜食堂',authorAvatar:'https://i.pravatar.cc/100?img=21',cover:'https://images.unsplash.com/photo-1529193591184-b1d58069ecdd?w=400&h=533&fit=crop',bizLine:'到餐'},
+  {platform:'抖音',contentType:'视频',title:'外卖小哥推荐的隐藏菜单，点到就是赚到',author:'外卖达人',authorAvatar:'https://i.pravatar.cc/100?img=22',cover:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&h=533&fit=crop',bizLine:'外卖'},
+  {platform:'抖音',contentType:'视频',title:'带娃吃喝玩乐一站搞定！亲子周末好去处',author:'周末去哪儿',authorAvatar:'https://i.pravatar.cc/100?img=23',cover:'https://images.unsplash.com/photo-1536640712-4d4c36ff0e4e?w=400&h=533&fit=crop',bizLine:'到餐'},
+  {platform:'抖音',contentType:'视频',title:'这家民宿的星空房太浪漫了！情侣必住',author:'酒店控Linda',authorAvatar:'https://i.pravatar.cc/100?img=24',cover:'https://images.unsplash.com/photo-1445019980597-93fa8acb246c?w=400&h=533&fit=crop',bizLine:'酒店'},
+  {platform:'抖音',contentType:'视频',title:'挑战一周只吃外卖减脂餐！第7天的变化惊了',author:'减脂厨房Lily',authorAvatar:'https://i.pravatar.cc/100?img=25',cover:'https://images.unsplash.com/photo-1547592180-85f173990554?w=400&h=533&fit=crop',bizLine:'外卖'},
+  {platform:'抖音',contentType:'视频',title:'成都美食48小时暴走！这些店不去后悔',author:'北京吃喝指南',authorAvatar:'https://i.pravatar.cc/100?img=26',cover:'https://images.unsplash.com/photo-1525755662778-989d0524087e?w=400&h=533&fit=crop',bizLine:'到餐'},
+  {platform:'抖音',contentType:'视频',title:'酒店隐藏福利！前台不会主动告诉你的5件事',author:'旅行的蜗牛',authorAvatar:'https://i.pravatar.cc/100?img=27',cover:'https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=400&h=533&fit=crop',bizLine:'酒店'},
+  {platform:'抖音',contentType:'视频',title:'15块钱的外卖能有多好吃？今天被惊艳到了',author:'吃货日记',authorAvatar:'https://i.pravatar.cc/100?img=28',cover:'https://images.unsplash.com/photo-1585032226651-759b368d7246?w=400&h=533&fit=crop',bizLine:'外卖'},
+  {platform:'抖音',contentType:'视频',title:'上海最火的网红下午茶，排队也要去！',author:'小食记Ellie',authorAvatar:'https://i.pravatar.cc/100?img=29',cover:'https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&h=533&fit=crop',bizLine:'到餐'},
+  {platform:'抖音',contentType:'视频',title:'住进了电影里的酒店！每一帧都是壁纸',author:'酒店控Linda',authorAvatar:'https://i.pravatar.cc/100?img=30',cover:'https://images.unsplash.com/photo-1571896349842-33c89424de2d?w=400&h=533&fit=crop',bizLine:'酒店'},
+  // ── 更多小红书图文 ──
+  {platform:'小红书',contentType:'图片',title:'一人食外卖合集｜独居女生的幸福感来源💕',author:'深夜食堂',authorAvatar:'https://i.pravatar.cc/100?img=31',cover:'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=400&h=533&fit=crop',bizLine:'外卖'},
+  {platform:'小红书',contentType:'图片',title:'杭州探店｜西湖边的神仙餐厅，景美菜好',author:'探店小分队',authorAvatar:'https://i.pravatar.cc/100?img=32',cover:'https://images.unsplash.com/photo-1559339352-11d035aa65de?w=400&h=533&fit=crop',bizLine:'到餐'},
+  {platform:'小红书',contentType:'图片',title:'出差酒店怎么选？看这一篇就够了📋',author:'旅行的蜗牛',authorAvatar:'https://i.pravatar.cc/100?img=33',cover:'https://images.unsplash.com/photo-1618773928121-c32242e63f39?w=400&h=533&fit=crop',bizLine:'酒店'},
+  {platform:'小红书',contentType:'图片',title:'外卖神器分享！这个APP帮我省了500块',author:'外卖达人',authorAvatar:'https://i.pravatar.cc/100?img=34',cover:'https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=400&h=533&fit=crop',bizLine:'外卖'},
+  {platform:'小红书',contentType:'图片',title:'周末约饭指南｜闺蜜聚餐选这几家准没错',author:'小食记Ellie',authorAvatar:'https://i.pravatar.cc/100?img=35',cover:'https://images.unsplash.com/photo-1424847651672-bf20a4b0982b?w=400&h=533&fit=crop',bizLine:'到餐'},
+  {platform:'小红书',contentType:'图片',title:'三亚度假酒店测评｜无边泳池太美了🏖️',author:'酒店控Linda',authorAvatar:'https://i.pravatar.cc/100?img=36',cover:'https://images.unsplash.com/photo-1573052905904-34ad8c27f0cc?w=400&h=533&fit=crop',bizLine:'酒店'},
+  {platform:'小红书',contentType:'图片',title:'健康外卖红黑榜！这些坑千万别踩',author:'减脂厨房Lily',authorAvatar:'https://i.pravatar.cc/100?img=37',cover:'https://images.unsplash.com/photo-1543339308-d595c4975cfc?w=400&h=533&fit=crop',bizLine:'外卖'},
+  {platform:'小红书',contentType:'图片',title:'深圳必吃榜TOP10！本地人私藏的美食地图',author:'北京吃喝指南',authorAvatar:'https://i.pravatar.cc/100?img=38',cover:'https://images.unsplash.com/photo-1455619452474-d2be8b1e70cd?w=400&h=533&fit=crop',bizLine:'到餐'},
+  {platform:'小红书',contentType:'图片',title:'带宠物入住的酒店合集🐱 铲屎官出行必看',author:'周末去哪儿',authorAvatar:'https://i.pravatar.cc/100?img=39',cover:'https://images.unsplash.com/photo-1596394516093-501ba68a0ba6?w=400&h=533&fit=crop',bizLine:'酒店'},
+  {platform:'小红书',contentType:'图片',title:'加班后的治愈系外卖推荐｜打工人的深夜食堂',author:'深夜食堂',authorAvatar:'https://i.pravatar.cc/100?img=40',cover:'https://images.unsplash.com/photo-1432139509613-5c4255a1d197?w=400&h=533&fit=crop',bizLine:'外卖'},
+  // ── 快手/B站/视频号 混合 ──
+  {platform:'快手',contentType:'视频',title:'农村大席硬菜！这桌菜看着就流口水',author:'美食侦探小王',authorAvatar:'https://i.pravatar.cc/100?img=41',cover:'https://images.unsplash.com/photo-1544025162-d76694265947?w=400&h=533&fit=crop',bizLine:'到餐'},
+  {platform:'快手',contentType:'视频',title:'10块钱外卖挑战！便宜也能吃好的',author:'外卖达人',authorAvatar:'https://i.pravatar.cc/100?img=42',cover:'https://images.unsplash.com/photo-1561758033-d89a9ad46330?w=400&h=533&fit=crop',bizLine:'外卖'},
+  {platform:'B站',contentType:'视频',title:'【测评】全网最火的5家外卖炸鸡，哪家最好吃？',author:'吃货日记',authorAvatar:'https://i.pravatar.cc/100?img=43',cover:'https://images.unsplash.com/photo-1626645738196-c2a7c87a8f58?w=400&h=533&fit=crop',bizLine:'外卖'},
+  {platform:'B站',contentType:'视频',title:'UP主探店｜米其林一星餐厅值得去吗？',author:'探店小分队',authorAvatar:'https://i.pravatar.cc/100?img=44',cover:'https://images.unsplash.com/photo-1550966871-3ed3cdb51f3a?w=400&h=533&fit=crop',bizLine:'到餐'},
+  {platform:'视频号',contentType:'视频',title:'周末好去处｜带全家去这个度假村太值了',author:'周末去哪儿',authorAvatar:'https://i.pravatar.cc/100?img=45',cover:'https://images.unsplash.com/photo-1610641818989-c2051b5e2cfd?w=400&h=533&fit=crop',bizLine:'酒店'},
+  {platform:'视频号',contentType:'视频',title:'中式早餐的仪式感｜一碗豆浆油条的幸福',author:'乐生活官方',authorAvatar:'https://i.pravatar.cc/100?img=46',cover:'https://images.unsplash.com/photo-1496116218417-1a781b1c416c?w=400&h=533&fit=crop',bizLine:'到餐'},
+  {platform:'快手',contentType:'视频',title:'夜市摆摊美食大赏！每一样都想吃',author:'北京吃喝指南',authorAvatar:'https://i.pravatar.cc/100?img=47',cover:'https://images.unsplash.com/photo-1504544750208-dc0358e63f7f?w=400&h=533&fit=crop',bizLine:'到餐'},
+  {platform:'B站',contentType:'视频',title:'日本温泉酒店体验vlog｜泡汤+怀石料理',author:'旅行的蜗牛',authorAvatar:'https://i.pravatar.cc/100?img=48',cover:'https://images.unsplash.com/photo-1540541338287-41700207dee6?w=400&h=533&fit=crop',bizLine:'酒店'},
+  {platform:'小红书',contentType:'图片',title:'618囤货清单｜这些外卖券必须买！省钱攻略',author:'乐生活官方',authorAvatar:'https://i.pravatar.cc/100?img=49',cover:'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400&h=533&fit=crop',bizLine:'外卖'},
+  {platform:'抖音',contentType:'视频',title:'挑战只用美团点一天的饭！从早到晚全记录',author:'外卖达人',authorAvatar:'https://i.pravatar.cc/100?img=50',cover:'https://images.unsplash.com/photo-1493770348161-369560ae357d?w=400&h=533&fit=crop',bizLine:'外卖'},
+  // ── 补充到60条 ──
+  {platform:'小红书',contentType:'图片',title:'春日野餐指南🌸 外卖+公园=完美周末',author:'小食记Ellie',authorAvatar:'https://i.pravatar.cc/100?img=51',cover:'https://images.unsplash.com/photo-1526234362653-3b75a0c07438?w=400&h=533&fit=crop',bizLine:'外卖'},
+  {platform:'抖音',contentType:'视频',title:'火锅外卖到底行不行？在家涮火锅实测',author:'吃货日记',authorAvatar:'https://i.pravatar.cc/100?img=52',cover:'https://images.unsplash.com/photo-1583032015879-e5022cb87c3b?w=400&h=533&fit=crop',bizLine:'外卖'},
+  {platform:'小红书',contentType:'图片',title:'酒店早餐天花板！自助餐吃回本攻略🍳',author:'酒店控Linda',authorAvatar:'https://i.pravatar.cc/100?img=53',cover:'https://images.unsplash.com/photo-1550304943-4f24f54ddde9?w=400&h=533&fit=crop',bizLine:'酒店'},
+  {platform:'抖音',contentType:'视频',title:'街边小吃合集｜5块钱的快乐你想象不到',author:'美食侦探小王',authorAvatar:'https://i.pravatar.cc/100?img=54',cover:'https://images.unsplash.com/photo-1529006557810-274b9b2fc783?w=400&h=533&fit=crop',bizLine:'到餐'},
+  {platform:'小红书',contentType:'图片',title:'新手做饭vs点外卖，哪个更省钱？算了笔账',author:'减脂厨房Lily',authorAvatar:'https://i.pravatar.cc/100?img=55',cover:'https://images.unsplash.com/photo-1495521821757-a1efb6729352?w=400&h=533&fit=crop',bizLine:'外卖'},
+  {platform:'快手',contentType:'视频',title:'东北铁锅炖大鹅！这才是真正的硬菜',author:'深夜食堂',authorAvatar:'https://i.pravatar.cc/100?img=56',cover:'https://images.unsplash.com/photo-1574484284002-952d92456975?w=400&h=533&fit=crop',bizLine:'到餐'},
+  {platform:'B站',contentType:'视频',title:'【盲测】外卖平台同一家店，味道一样吗？',author:'探店小分队',authorAvatar:'https://i.pravatar.cc/100?img=57',cover:'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=400&h=533&fit=crop',bizLine:'外卖'},
+  {platform:'视频号',contentType:'视频',title:'退休后的慢生活｜每天逛菜市场做饭的日子',author:'乐生活官方',authorAvatar:'https://i.pravatar.cc/100?img=58',cover:'https://images.unsplash.com/photo-1488459716781-31db52582fe9?w=400&h=533&fit=crop',bizLine:'到餐'},
+  {platform:'小红书',contentType:'图片',title:'高铁站附近酒店避坑指南！别再踩雷了',author:'旅行的蜗牛',authorAvatar:'https://i.pravatar.cc/100?img=59',cover:'https://images.unsplash.com/photo-1578683010236-d716f9a3f461?w=400&h=533&fit=crop',bizLine:'酒店'},
+  {platform:'抖音',contentType:'视频',title:'凌晨的外卖骑手｜记录城市里最辛苦的人',author:'乐生活官方',authorAvatar:'https://i.pravatar.cc/100?img=60',cover:'https://images.unsplash.com/photo-1526367790999-0150786686a2?w=400&h=533&fit=crop',bizLine:'外卖'},
+];
+
+/* ═══ Generate mock data from CONTENT_DB ═══ */
+function genData(n=60){
+  const d=[];
+  for(let i=0;i<n;i++){
+    const c=CONTENT_DB[i%CONTENT_DB.length];
+    const te=R(5000,500000),tr=R(Math.floor(te*.1),Math.floor(te*.6)),ti=R(Math.floor(tr*.02),Math.floor(tr*.15));
+    const ne=R(Math.floor(te*.2),Math.floor(te*.7)),nr=R(Math.floor(ne*.1),Math.floor(ne*.5));
+    const pe=te-ne,pr=tr-nr,pi=ti>3?ti-R(1,3):0;
+    const likes=R(50,2000),comments=R(10,500),favs=R(5,300),shares=R(0,100);
+    const videoComplete=c.contentType==='视频'?RF(15,85):null;
+    d.push({
+      id:i+1,
+      title:c.title,
+      platform:c.platform,
+      contentType:c.contentType,
+      bizLine:c.bizLine,
+      target:RI(TGTS),
+      author:c.author,
+      authorAvatar:c.authorAvatar,
+      cover:c.cover,
+      project:RI(PROJS),subProject:RI(SUBPS),
+      publishDate:(()=>{const x=new Date();x.setDate(x.getDate()-R(0,30));return x.toISOString().slice(0,10)})(),
+      totalExposure:te,totalRead:tr,totalInteract:ti,naturalExposure:ne,naturalRead:nr,
+      naturalInteract:ti>2?ti-R(0,2):ti,paidExposure:pe,paidRead:pr,paidInteract:pi,
+      likes,comments,favs,shares,videoComplete,
+      cost:R(200,15000),ctr:RF(1.5,12),totalCPM:RF(5,80),totalCPE:RF(.5,15),
+      naturalCPM:RF(2,40),naturalCPE:RF(.2,8),qvCost:RF(1,30),orderCost:RF(10,200),
+      searchQV:R(0,50),dau:Math.random()>.5?R(100,5000):null,dauCost:Math.random()>.5?RF(2,50):null,
+      settlePrice:Math.random()>.4?R(500,8000):null,
+      authorId:'5ddfe5'+R(10000,99999)+'0000'+R(10,99)+'f6',
+      gender:Math.random()>.5?'女':'男',
+      region:RI(['浙江,杭州,临平区','北京,朝阳区','上海,浦东新区','广东,深圳,南山区','四川,成都,锦江区']),
+      mcn:RI(['飞博共创','无忧传媒','蜂群文化','大禹网络','OST传媒','-']),
+      fans:RI(['5.1w','12.3w','3.8w','0.8w','28.6w','1.2w']),
+      coopType:RI(['实拍视频','图文笔记','口播视频','vlog']),
+      contentDir:RI(['生活vlog','美食探店','好物推荐','测评分享','攻略指南']),
+      backendId:'test_id',
+      aiTags:RN(AI_TAGS,R(3,6)),aiScore:R(72,99),
+      imgCount:c.contentType==='图片'?R(3,9):0,
+    });
+  }
+  return d;
+}
+let DATA=genData(60);
+let PAGE=1,PAGE_SIZE=20;
+
+/* ═══ Render cards ═══ */
+let RENDER_AI=false;
+function render(data,ai=false){
+  RENDER_AI=ai;
+  const total=data.length;
+  document.getElementById('total').textContent=total;
+  const totalPages=Math.ceil(total/PAGE_SIZE);
+  if(PAGE>totalPages)PAGE=totalPages||1;
+  const start=(PAGE-1)*PAGE_SIZE,end=Math.min(start+PAGE_SIZE,total);
+  const slice=data.slice(start,end);
+  const g=document.getElementById('grid');
+  g.innerHTML='';
+  slice.forEach((item)=>{
+    const c=document.createElement('div');
+    c.className='card'+(ai?' ai-on':'');
+    c.onclick=()=>openModal(item);
+
+    const isVideo=item.contentType==='视频';
+    const playBtn=isVideo?'<div class="play-btn"></div>':'';
+    const imgDots=(!isVideo&&item.imgCount>1)?`<div class="img-dots">${Array.from({length:Math.min(item.imgCount,5)},(_,i)=>'<span></span>').join('')}</div>`:'';
+
+    c.innerHTML=`
+      <div class="card-cover">
+        <img class="cover-img" src="${item.cover}" alt="${item.title}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+        <div class="cover-fallback" style="display:none;background:linear-gradient(135deg,#667eea,#764ba2)">📷</div>
+        <div class="cover-gradient"></div>
+        <div class="c-plat ${PCLS[item.platform]}">${item.platform}</div>
+        <div class="c-type">${item.contentType}</div>
+        <div class="c-score">✦ ${item.aiScore}分</div>
+        ${playBtn}
+        ${imgDots}
+      </div>
+      <div class="card-body">
+        <div class="card-title">${item.title}</div>
+        <div class="card-author">
+          <div class="ca-avatar"><img src="${item.authorAvatar}" alt="${item.author}" onerror="this.parentElement.textContent='${item.author[0]}'"/></div>
+          <span class="ca-name">${item.author}</span>
+          <span class="ca-date">${item.publishDate}</span>
+        </div>
+        <div class="card-metrics">
+          <div class="cm"><div class="cm-v">${FN(item.totalExposure)}</div><div class="cm-l">曝光</div></div>
+          <div class="cm"><div class="cm-v">${FN(item.totalRead)}</div><div class="cm-l">阅读</div></div>
+          <div class="cm"><div class="cm-v">${FN(item.totalInteract)}</div><div class="cm-l">互动</div></div>
+        </div>
+      </div>`;
+    g.appendChild(c);
+  });
+  renderPagination(total,totalPages);
+}
+
+/* ═══ Pagination ═══ */
+function renderPagination(total,totalPages){
+  const pg=document.getElementById('pagination');
+  if(totalPages<=1){pg.innerHTML='';return;}
+  let h=`<span class="pg-info">共 ${total} 条，第 ${PAGE}/${totalPages} 页</span><div class="pg-btns">`;
+  h+=`<button class="pg-btn" onclick="goPage(${PAGE-1})" ${PAGE<=1?'disabled':''}>‹</button>`;
+  const show=[];
+  show.push(1);
+  for(let i=Math.max(2,PAGE-1);i<=Math.min(totalPages-1,PAGE+1);i++)show.push(i);
+  if(totalPages>1)show.push(totalPages);
+  const uniq=[...new Set(show)].sort((a,b)=>a-b);
+  let prev=0;
+  uniq.forEach(p=>{if(p-prev>1)h+=`<span class="pg-dots">…</span>`;h+=`<button class="pg-btn${p===PAGE?' on':''}" onclick="goPage(${p})">${p}</button>`;prev=p;});
+  h+=`<button class="pg-btn" onclick="goPage(${PAGE+1})" ${PAGE>=totalPages?'disabled':''}>›</button></div>`;
+  h+=`<div class="pg-size"><span>每页</span><select onchange="changeSize(this.value)"><option ${PAGE_SIZE===10?'selected':''}>10</option><option ${PAGE_SIZE===20?'selected':''}>20</option><option ${PAGE_SIZE===40?'selected':''}>40</option><option ${PAGE_SIZE===60?'selected':''}>60</option></select><span>条</span></div>`;
+  pg.innerHTML=h;
+}
+function goPage(p){const tp=Math.ceil(DATA.length/PAGE_SIZE);if(p<1||p>tp)return;PAGE=p;render(DATA,RENDER_AI);window.scrollTo({top:document.getElementById('grid').offsetTop-80,behavior:'smooth'});}
+function changeSize(v){PAGE_SIZE=parseInt(v);PAGE=1;render(DATA,RENDER_AI);}
+
+/* ═══ AI Search & Thinking Chain ═══ */
+const SCENARIOS={
+  basic:{
+    steps:[
+      {t:'意图识别',d:'识别为<b>基础属性筛选</b>查询',tags:['筛选型查询'],ai:false},
+      {t:'提取显性条件',d:'从自然语言中提取筛选条件：<b>业务线=外卖、内容类型=视频、排序=互动率</b>',tags:['外卖','视频','互动率'],ai:false},
+      {t:'匹配隐性AI标签',d:'同时基于 <b>23个AI内容标签维度</b> 进行智能匹配，包括：内容风格、情绪基调、视觉质量、口播节奏、封面吸引力等<b>页面上未展示的深层标签</b>',tags:['高转化率','视觉冲击力强','口播清晰'],ai:true},
+      {t:'排序与推荐',d:'按互动率加权排序，优先展示高匹配度内容，共匹配 <b>47条</b> 结果',tags:[],ai:false},
+    ],
+    insight:'本次搜索匹配了 <span class="insight-hl">3个显性条件</span> + <span class="insight-hl">12个AI隐性标签</span>，为你找到最相关的内容',
+    filters:{biz:'外卖',type:'视频'},
+  },
+  combo:{
+    steps:[
+      {t:'意图识别',d:'识别为<b>时间+业务线+排序组合</b>查询',tags:['组合查询'],ai:false},
+      {t:'解析时间范围',d:'「上周」→ 解析为 <b>最近7天</b>（自动对齐自然周）',tags:['近7日'],ai:false},
+      {t:'解析业务条件',d:'「乐生活」→ 匹配业务线标签 <b>到餐</b>；「种草内容」→ 匹配AI标签中的 <b>种草型内容</b>',tags:['到餐','种草型内容'],ai:false},
+      {t:'智能排序策略',d:'「表现最好」→ 综合 <b>互动率、自然流量占比、收藏率</b> 等多维度加权排序，而非单一指标',tags:[],ai:false},
+      {t:'隐性标签增强',d:'额外匹配了 <b>15个AI标签</b>：情绪价值、用户共鸣度、评论区活跃度、二次传播潜力等<b>未在页面展示的深层维度</b>',tags:['情绪价值高','用户共鸣度高','适合二次传播'],ai:true},
+    ],
+    insight:'AI 理解「表现最好」不只是看曝光量，而是综合了 <span class="insight-hl">6个效果维度</span> + <span class="insight-hl">15个内容质量标签</span> 的加权评分',
+    filters:{biz:'到餐'},
+  },
+  similar:{
+    steps:[
+      {t:'意图识别',d:'识别为<b>内容风格/创作者相似度</b>查询',tags:['相似匹配'],ai:false},
+      {t:'创作者画像分析',d:'分析「小食记Ellie」的内容特征：<b>精致美食摄影、温暖文案风格、高收藏率、图文为主</b>',tags:['精致摄影','温暖文案','高收藏'],ai:false},
+      {t:'风格向量匹配',d:'基于内容风格向量，在全量内容库中计算 <b>余弦相似度</b>，筛选风格最接近的内容',tags:[],ai:false},
+      {t:'多维相似度计算',d:'匹配维度包括：视觉风格、文案调性、内容结构、目标受众、互动模式等 <b>18个AI深层标签</b>',tags:['视觉冲击力强','场景化叙事','真实感强'],ai:true},
+    ],
+    insight:'找到了 <span class="insight-hl">风格相似度 >85%</span> 的内容，基于 <span class="insight-hl">18个内容DNA标签</span> 的深度匹配',
+    filters:{},
+  },
+  diagnose:{
+    steps:[
+      {t:'意图识别',d:'识别为<b>诊断分析</b>意图 — 不只是筛选，还需要归因',tags:['诊断型查询'],ai:false},
+      {t:'趋势数据拉取',d:'拉取近30天CTR趋势数据，识别出 <b>CTR环比下降>20%</b> 的内容',tags:['CTR下降>20%'],ai:false},
+      {t:'异常内容定位',d:'定位到 <b>12条</b> CTR显著下滑的内容，集中在近7天发布',tags:[],ai:false},
+      {t:'AI归因分析',d:'对比高CTR和低CTR内容的 <b>27个AI标签差异</b>，发现关键因素：<br>· 封面点击率下降 — 近期封面风格趋同<br>· 前3秒吸引力不足 — 开头节奏变慢<br>· 标题关键词覆盖减少',tags:['封面点击率优','前3秒吸引力强','搜索关键词覆盖广'],ai:true},
+      {t:'优化建议生成',d:'基于归因结果，AI建议：<b>优化封面差异化、加快前3秒节奏、增加搜索热词覆盖</b>',tags:[],ai:false},
+    ],
+    insight:'AI 分析了 <span class="insight-hl">27个内容标签维度</span> 的变化趋势，定位到3个CTR下滑的核心原因',
+    filters:{},
+  },
+  strategy:{
+    steps:[
+      {t:'意图识别',d:'识别为<b>场景预测/策略推荐</b>意图',tags:['策略型查询'],ai:false},
+      {t:'大促场景匹配',d:'识别「618大促」→ 匹配历史大促周期：<b>去年618、双11、年货节</b>',tags:['618','双11','年货节'],ai:false},
+      {t:'历史效果回溯',d:'回溯历史大促期间 <b>TOP 50</b> 内容的效果数据和内容特征',tags:[],ai:false},
+      {t:'成功模式提取',d:'从历史数据中提取大促高效内容的 <b>共性AI标签</b>：<br>· 痛点切入精准（价格敏感）<br>· CTA明确（限时优惠引导）<br>· 情绪价值高（囤货快乐感）<br>· 大促适配标签命中',tags:['痛点切入精准','CTA明确','情绪价值高','大促适配'],ai:true},
+      {t:'推荐策略输出',d:'推荐 <b>3类内容方向</b>：①价格对比型 ②囤货清单型 ③限时体验型，并展示历史最佳案例',tags:[],ai:false},
+    ],
+    insight:'基于 <span class="insight-hl">3次历史大促</span> 的 <span class="insight-hl">150+条高效内容</span> 分析，提取了大促场景的最佳内容模式',
+    filters:{},
+  },
+};
+
+function detect(q){
+  if(/风格|类似|像|相似/.test(q))return'similar';
+  if(/下滑|下降|原因|诊断|分析|为什么/.test(q))return'diagnose';
+  if(/大促|618|双11|历史|策略|预测|下周/.test(q))return'strategy';
+  if(/上周|最好|最近|表现|排行|哪些/.test(q))return'combo';
+  return'basic';
+}
+
+function fill(t){document.getElementById('searchInput').value=t;document.getElementById('searchInput').focus()}
+
+async function doSearch(){
+  const q=document.getElementById('searchInput').value.trim();
+  if(!q)return;
+  const sc=detect(q),cfg=SCENARIOS[sc];
+  const panel=document.getElementById('thinkPanel');
+  panel.style.display='block';
+  document.getElementById('thDot').className='dot dot-run';
+  document.getElementById('thText').textContent='AI 正在理解你的意图...';
+  document.getElementById('thMeta').textContent='';
+  document.getElementById('insightBar').className='insight-bar';
+  const body=document.getElementById('thBody');
+  body.classList.add('open');
+  const sc2=document.getElementById('thSteps');
+  sc2.innerHTML='';
+  const t0=Date.now();
+
+  for(let i=0;i<cfg.steps.length;i++){
+    const s=cfg.steps[i];
+    const el=document.createElement('div');
+    el.className='t-step';
+    const tagsH=s.tags.length?`<div class="step-tags">${s.tags.map(t=>`<span class="stag ${s.ai?'stag-ai':''}">${t}</span>`).join('')}</div>`:'';
+    el.innerHTML=`<div class="step-dot sd-run"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg></div><div class="step-body"><div class="step-title">${s.t}</div><div class="step-desc">${s.d}</div>${tagsH}</div>`;
+    sc2.appendChild(el);
+    await slp(350+i*180);
+    el.classList.add('show');
+    document.getElementById('thText').textContent=s.t+'...';
+    if(i>0){sc2.children[i-1].querySelector('.step-dot').className='step-dot sd-ok'}
+  }
+  await slp(250);
+  sc2.lastChild.querySelector('.step-dot').className='step-dot sd-ok';
+  const elapsed=((Date.now()-t0)/1000).toFixed(1);
+  document.getElementById('thDot').className='dot dot-ok';
+  document.getElementById('thText').textContent='AI 分析完成';
+  document.getElementById('thMeta').textContent=`耗时 ${elapsed}s · ${cfg.steps.length}个推理步骤`;
+  document.getElementById('insightBar').className='insight-bar show';
+  document.getElementById('insightText').innerHTML=cfg.insight;
+
+  if(cfg.filters.biz){
+    document.querySelectorAll('[data-group="biz"] .f-tag').forEach(t=>{t.classList.remove('on');if(t.textContent===cfg.filters.biz)t.classList.add('on')});
+  }
+  if(cfg.filters.type){
+    document.querySelectorAll('[data-group="type"] .f-tag').forEach(t=>{t.classList.remove('on');if(t.textContent===cfg.filters.type)t.classList.add('on')});
+  }
+
+  PAGE=1;
+  render(DATA.sort((a,b)=>b.aiScore-a.aiScore),true);
+  setTimeout(()=>document.querySelector('.sort-bar').scrollIntoView({behavior:'smooth',block:'start'}),400);
+}
+
+function slp(ms){return new Promise(r=>setTimeout(r,ms))}
+
+/* ═══ Filter / Sort / Time interactions ═══ */
+function ftag(el){el.closest('.f-opts').querySelectorAll('.f-tag').forEach(t=>t.classList.remove('on'));el.classList.add('on')}
+function toggleAdv(){const b=document.getElementById('expandBtn'),a=document.getElementById('advFilter');b.classList.toggle('open');a.classList.toggle('show');b.querySelector('span:first-child').textContent=a.classList.contains('show')?'收起更多指标筛选':'展开更多指标筛选'}
+function sChip(el){el.closest('.sort-left').querySelectorAll('.s-chip').forEach(c=>c.classList.remove('on'));el.classList.add('on')}
+function tChip(el){el.closest('.sort-right').querySelectorAll('.t-chip').forEach(c=>c.classList.remove('on'));el.classList.add('on')}
+function toggleThink(){const b=document.getElementById('thBody');b.classList.toggle('open');document.getElementById('colBtn').style.transform=b.classList.contains('open')?'rotate(0)':'rotate(-90deg)'}
+
+/* ═══ Modal ═══ */
+function openModal(item){
+  document.getElementById('modalBg').classList.add('show');
+  document.body.style.overflow='hidden';
+  document.getElementById('dmDate').textContent=item.publishDate;
+  const bd=document.getElementById('dmBody');
+  const V=v=>v==null?'-':v;
+  const FM=v=>v==null?'-':typeof v==='number'?v.toLocaleString():v;
+  bd.innerHTML=`
+  <div class="dm-section">
+    <div class="dm-sec-title">达人信息</div>
+    <div class="dm-author-row">
+      <div class="dm-avatar"><img src="${item.authorAvatar}" alt="${item.author}" onerror="this.parentElement.style.background='linear-gradient(135deg,var(--blue-l),var(--purple-l))';this.parentElement.innerHTML='<span style=\\'font-size:20px;display:flex;align-items:center;justify-content:center;width:100%;height:100%\\'>${item.author[0]}</span>'"/></div>
+      <div class="dm-author-info">
+        <div class="dm-author-name">${item.author} <span style="font-size:11px;color:var(--text3);font-weight:400">ID: ${item.authorId}</span></div>
+        <div class="dm-author-id">蒲公英后台ID: ${item.backendId}</div>
+      </div>
+    </div>
+    <div class="dm-meta-grid">
+      <div class="dm-meta-item"><span class="dm-meta-label">性别</span><span class="dm-meta-val">${item.gender}</span></div>
+      <div class="dm-meta-item"><span class="dm-meta-label">地域</span><span class="dm-meta-val">${item.region}</span></div>
+      <div class="dm-meta-item"><span class="dm-meta-label">所属MCN</span><span class="dm-meta-val">${item.mcn}</span></div>
+      <div class="dm-meta-item"><span class="dm-meta-label">粉丝量</span><span class="dm-meta-val">${item.fans}</span></div>
+      <div class="dm-meta-item"><span class="dm-meta-label">合作形式</span><span class="dm-meta-val">${item.coopType}</span></div>
+      <div class="dm-meta-item"><span class="dm-meta-label">达人内容方向</span><span class="dm-meta-val">${item.contentDir}</span></div>
+    </div>
+    <div class="dm-author-btns">
+      <button class="dm-btn-outline">查看媒体平台</button>
+      <button class="dm-btn-primary">查看个人主页</button>
+    </div>
+  </div>
+  <div class="dm-section">
+    <div class="dm-sec-title">项目信息</div>
+    <div class="dm-proj-row">
+      <div class="dm-proj-item"><span class="dm-proj-label">业务：</span><span class="dm-proj-val">${item.bizLine}</span></div>
+      <div class="dm-proj-item"><span class="dm-proj-label">项目：</span><span class="dm-proj-val">${item.project}</span></div>
+      <div class="dm-proj-item"><span class="dm-proj-label">子项目：</span><span class="dm-proj-val">${item.subProject}</span></div>
+    </div>
+  </div>
+  <div class="dm-section">
+    <div class="dm-data-hd">
+      <div class="dm-sec-title">笔记数据</div>
+      <div class="dm-data-kouji"><span>数据口径：</span><select><option>t+7</option><option>t+3</option><option>t+1</option></select></div>
+    </div>
+    <div class="dm-data-group">
+      <div class="dm-data-group-title"><span class="dg-bar dg-front"></span>前端数据</div>
+      <div class="dm-data-cells">
+        <div class="dm-data-cell"><div class="dm-data-cell-label">总曝光量</div><div class="dm-data-cell-val">${FN(item.totalExposure)}</div></div>
+        <div class="dm-data-cell"><div class="dm-data-cell-label">总阅读量</div><div class="dm-data-cell-val">${FM(item.totalRead)}</div></div>
+        <div class="dm-data-cell"><div class="dm-data-cell-label">总互动量</div><div class="dm-data-cell-val">${FM(item.totalInteract)}</div></div>
+        <div class="dm-data-cell"><div class="dm-data-cell-label">自然曝光量</div><div class="dm-data-cell-val">${FM(item.naturalExposure)}</div></div>
+        <div class="dm-data-cell"><div class="dm-data-cell-label">自然阅读量</div><div class="dm-data-cell-val">${FM(item.naturalRead)}</div></div>
+        <div class="dm-data-cell"><div class="dm-data-cell-label">自然互动量</div><div class="dm-data-cell-val">${FM(item.naturalInteract)}</div></div>
+        <div class="dm-data-cell"><div class="dm-data-cell-label">投流曝光量</div><div class="dm-data-cell-val">${FM(item.paidExposure)}</div></div>
+        <div class="dm-data-cell"><div class="dm-data-cell-label">投流阅读量</div><div class="dm-data-cell-val">${FM(item.paidRead)}</div></div>
+        <div class="dm-data-cell"><div class="dm-data-cell-label">投流互动量</div><div class="dm-data-cell-val">${FM(item.paidInteract)}</div></div>
+        <div class="dm-data-cell"><div class="dm-data-cell-label">点赞量</div><div class="dm-data-cell-val">${FM(item.likes)}</div></div>
+        <div class="dm-data-cell"><div class="dm-data-cell-label">评论量</div><div class="dm-data-cell-val">${FM(item.comments)}</div></div>
+        <div class="dm-data-cell"><div class="dm-data-cell-label">收藏量</div><div class="dm-data-cell-val">${FM(item.favs)}</div></div>
+        <div class="dm-data-cell"><div class="dm-data-cell-label">分享量</div><div class="dm-data-cell-val">${FM(item.shares)}</div></div>
+        <div class="dm-data-cell"><div class="dm-data-cell-label">视频完播率</div><div class="dm-data-cell-val">${item.videoComplete!=null?item.videoComplete+'%':'-'}</div></div>
+      </div>
+    </div>
+    <div class="dm-data-group">
+      <div class="dm-data-group-title"><span class="dg-bar dg-back"></span>后端数据</div>
+      <div class="dm-data-cells">
+        <div class="dm-data-cell"><div class="dm-data-cell-label">搜索QV</div><div class="dm-data-cell-val">${FM(item.searchQV)}</div></div>
+        <div class="dm-data-cell"><div class="dm-data-cell-label">DAU</div><div class="dm-data-cell-val">${V(item.dau)}</div></div>
+        <div class="dm-data-cell"><div class="dm-data-cell-label">总花费</div><div class="dm-data-cell-val">${item.cost.toLocaleString()}元</div></div>
+        <div class="dm-data-cell"><div class="dm-data-cell-label">达人结算价</div><div class="dm-data-cell-val">${V(item.settlePrice)}</div></div>
+        <div class="dm-data-cell"><div class="dm-data-cell-label">DAU成本</div><div class="dm-data-cell-val">${V(item.dauCost)}</div></div>
+      </div>
+    </div>
+  </div>`;
+}
+function closeModal(){document.getElementById('modalBg').classList.remove('show');document.body.style.overflow=''}
+
+/* ═══ Keyboard ═══ */
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeModal();
+  if(e.key==='Enter'&&document.activeElement===document.getElementById('searchInput'))doSearch();
+});
+
+/* ═══ Init ═══ */
+render(DATA,false);
+</script>
+</body>
+</html>
